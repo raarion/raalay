@@ -23,7 +23,7 @@ fn main() {
             std::fs::create_dir_all(&root).ok();
             let frontend_dir = resolve_frontend_dir();
 
-            let (tx, _rx) = std::sync::mpsc::channel::<u16>();
+            let (tx, rx) = std::sync::mpsc::channel::<u16>();
             let state = std::sync::Arc::new(api::AppState {
                 root,
                 frontend_dir,

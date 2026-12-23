@@ -183,8 +183,15 @@ class Api:
             return True
 
         if path == "/api/auth/logout" and method == "POST":
-            token = (handler.headers.get("Authorization", "")[7:] or "").strip()
-            self.auth.revoke(token)
+            # token boleh dari Bearer header ATAU query (kontrak §1.3)
+            token = None
+            auth = handler.headers.get("Authorization", "")
+            if auth.startswith("Bearer "):
+                token = auth[7:].strip()
+            if not token:
+                token = (handler.query.get("token") or [None])[0]
+            if token:
+                self.auth.revoke(token)
             handler.reply_empty(204)
             return True
 
