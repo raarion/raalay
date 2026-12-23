@@ -55,6 +55,9 @@
     var files = [];
     for (var i = 0; i < fileList.length; i++) { files.push(fileList[i]); }
 
+    // file kegedean ditolak SEKARANG dan nggak masuk antrian upload (kontrak §3.4:
+    // frontend WAJIB nolak sebelum upload, bukan cuma tos lalu upload tetap jalan)
+    var accepted = [];
     files.forEach(function (f) {
       if (max && f.size > max) {
         dom.toast('"' + f.name + '" kegedean (maks ' + dom.formatBytes(max) + ')', 'err');
@@ -62,35 +65,30 @@
       }
       var id = nextId();
       state.uploads[id] = { name: f.name, progress: 0, status: 'active', error: null };
+      accepted.push({ file: f, id: id });
     });
     renderPanel();
-    dom.qs('#uploadPanel').hidden = false;
+    if (accepted.length) { dom.qs('#uploadPanel').hidden = false; }
 
-    // proses satu per satu
-    var queue = files.slice();
+    // proses satu per satu dgn pasangan (file, id) eksplisit —
+    // dua file bernama sama tetap ke-track masing-masing
+    var queue = accepted.slice();
     function drain() {
       if (!queue.length) { return; }
-      var f = queue.shift();
-      // cari id active utk file ini (FIFO sesuai urutan state)
-      var id = null;
-      Object.keys(state.uploads).forEach(function (k) {
-        if (id === null && state.uploads[k].name === f.name && state.uploads[k].status === 'active') {
-          id = k;
-        }
-      });
-      RL.api.uploadFile(f, dirPath || '', function (loaded, total) {
-        setUpload(id, { progress: total ? loaded / total : 0 });
+      var item = queue.shift();
+      RL.api.uploadFile(item.file, dirPath || '', function (loaded, total) {
+        setUpload(item.id, { progress: total ? loaded / total : 0 });
       }).then(function (res) {
-        setUpload(id, { progress: 1, status: 'done' });
-        RL.emit('upload.done', { upload_id: id, res: res });
+        setUpload(item.id, { progress: 1, status: 'done' });
+        RL.emit('upload.done', { upload_id: item.id, res: res });
         setTimeout(function () {
-          delete state.uploads[id];
+          delete state.uploads[item.id];
           renderPanel();
         }, 2500);
         drain();
       }, function (err) {
-        setUpload(id, { status: 'error', error: err.message || 'gagal' });
-        dom.toast('Upload "' + f.name + '" gagal: ' + err.message, 'err');
+        setUpload(item.id, { status: 'error', error: err.message || 'gagal' });
+        dom.toast('Upload "' + item.file.name + '" gagal: ' + err.message, 'err');
         drain();
       });
     }

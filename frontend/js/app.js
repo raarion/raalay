@@ -92,7 +92,6 @@
         exitSession();
       });
     });
-    dom.qs('#uploadPanelClose');
 
     // 401 global -> kembali ke login (docs ideas §6.3)
     RL.on('session.expired', function () {

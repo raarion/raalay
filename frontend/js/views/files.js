@@ -219,14 +219,21 @@
       listBox.appendChild(list);
     }
 
-    // Redraw kalau ada perubahan dari WS (file.changed) atau upload selesai
+    // Redraw kalau ada perubahan dari WS (file.changed) atau upload selesai.
+    // render() jalan lagi tiap navigasi folder — off dulu sebelum on supaya
+    // listener nggak numpuk (1 event WS cukup 1x refresh, bukan N kali).
     var onWsChange = function () { refresh(); };
-    RL.on('ws.file.changed', onWsChange);
-    RL.on('upload.done', onWsChange);
-    RL.on('view.changed', function () {
+    var onViewChanged = function () {
       RL.off('ws.file.changed', onWsChange);
       RL.off('upload.done', onWsChange);
-    });
+      RL.off('view.changed', onViewChanged);
+    };
+    RL.off('ws.file.changed', onWsChange);
+    RL.off('upload.done', onWsChange);
+    RL.off('view.changed', onViewChanged);
+    RL.on('ws.file.changed', onWsChange);
+    RL.on('upload.done', onWsChange);
+    RL.on('view.changed', onViewChanged);
 
     renderCrumbs();
     refresh();
