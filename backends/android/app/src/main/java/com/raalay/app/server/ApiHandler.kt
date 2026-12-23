@@ -16,6 +16,9 @@ class ApiHandler(
     private val portProvider: () -> Int,
 ) {
 
+    // waktu server start (buat uptime_seconds di /api/health, kontrak §2.1)
+    private val startedAtSec = System.currentTimeMillis() / 1000
+
     class ApiError(val status: Int, val code: String, msg: String) : Exception(msg)
 
     // Response dgn bytes + headers utk NanoHTTPD
@@ -134,7 +137,11 @@ class ApiHandler(
     ): Resp {
         // --- publik (tanpa auth, kontrak §1.3) ---
         if (uri == "/api/health" && method == "GET") {
-            return ok(JSONObject().put("ok", true))
+            return ok(
+                JSONObject()
+                    .put("ok", true)
+                    .put("uptime_seconds", System.currentTimeMillis() / 1000 - startedAtSec),
+            )
         }
         if (uri == "/api/info" && method == "GET") {
             return ok(infoPayload(portProvider()))
@@ -254,7 +261,17 @@ class ApiHandler(
         val total = real.length()
         val name = rel.substringAfterLast('/')
         val mime = files.mimeFor(name)
-        val range = files.parseRange(rangeHeader, total)
+        val range = try {
+            files.parseRange(rangeHeader, total)
+        } catch (e: FileHandler.FilesError) {
+            if (e.status == 416) {
+                // selaras Python/Rust: bare 416 + Content-Range */total (kontrak §3.3)
+                val r = Resp(416, "application/json; charset=utf-8", ByteArray(0))
+                r.headers["Content-Range"] = "bytes */%d".format(total)
+                return r
+            }
+            throw e
+        }
         val start = range?.start ?: 0
         val length = range?.let { it.end - it.start + 1 } ?: total
 

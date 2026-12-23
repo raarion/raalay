@@ -139,9 +139,12 @@ def parse_range(header, total):
     """
     if not header:
         return None
-    m = _RANGE_RE.match(header.strip())
+    s = header.strip()
+    if not s.startswith("bytes="):
+        return None  # range unit lain -> abaikan (RFC 7233), kirim penuh
+    m = _RANGE_RE.match(s)
     if not m or (m.group(1) == "" and m.group(2) == ""):
-        return None  # header ngaco -> abaikan, kirim penuh
+        raise RangeError(total)  # bytes= tapi sintaks ngaco -> 416, selaras Rust/mock (kontrak §3.3)
     first, last = m.group(1), m.group(2)
     if first == "":
         # bytes=-N -> N byte terakhir

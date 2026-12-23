@@ -65,12 +65,19 @@ class MainActivity : Activity() {
         val url = "http://127.0.0.1:%d/?host_token=%s".format(boundPort, token)
         HostWebView.load(this, findViewById(R.id.webview), url)
 
-        Log.i(TAG, "Password guest: ${auth.password}")  // log password doang, token nggak pernah ke-log (kontrak §5.9)
+        // password ke-log CUMA di build debug (kontrak §5.9: release nggak boleh ada
+        // password/token di log); di release password tetap kelihatan lewat pairing QR host
+        val isDebug = (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        if (isDebug) {
+            Log.i(TAG, "Password guest: ${auth.password}")
+        }
     }
 
     override fun onDestroy() {
         server?.stop()
         server = null
+        // foreground service ikut dimatikan biar nggak ada notifikasi tanpa server
+        ServerService.stop(this)
         super.onDestroy()
     }
 

@@ -89,5 +89,10 @@ class ServerService : Service() {
                 context.startService(intent)
             }
         }
+
+        // matikan service + notifikasinya (dipanggil MainActivity.onDestroy)
+        fun stop(context: Context) {
+            context.stopService(Intent(context, ServerService::class.java))
+        }
     }
 }
