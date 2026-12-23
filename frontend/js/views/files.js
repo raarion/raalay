@@ -4,6 +4,10 @@
   var dom = RL.dom;
   var state = RL.state;
 
+  // listener aktif saat ini (satu set; render() baru WAJIB menggantikan yang lama)
+  var activeWsListener = null;
+  var activeViewListener = null;
+
   // Frontend sortir default (kontrak §3.2): dir dulu, lalu file, alfabetis case-insensitive
   function sortEntries(entries) {
     return entries.slice().sort(function (a, b) {
@@ -220,20 +224,24 @@
     }
 
     // Redraw kalau ada perubahan dari WS (file.changed) atau upload selesai.
-    // render() jalan lagi tiap navigasi folder — off dulu sebelum on supaya
-    // listener nggak numpuk (1 event WS cukup 1x refresh, bukan N kali).
-    var onWsChange = function () { refresh(); };
-    var onViewChanged = function () {
-      RL.off('ws.file.changed', onWsChange);
-      RL.off('upload.done', onWsChange);
-      RL.off('view.changed', onViewChanged);
+    // render() jalan lagi tiap navigasi folder (bukan cuma saat ganti view), dan
+    // closure per-render beda referensi — listener lama WAJIB dibuang manual
+    // pakai var module-level, kalau nggak tiap event WS memicu N refresh.
+    if (activeViewListener) { RL.off('view.changed', activeViewListener); }
+    if (activeWsListener) {
+      RL.off('ws.file.changed', activeWsListener);
+      RL.off('upload.done', activeWsListener);
+    }
+    activeWsListener = function () { refresh(); };
+    activeViewListener = function () {
+      RL.off('ws.file.changed', activeWsListener);
+      RL.off('upload.done', activeWsListener);
+      RL.off('view.changed', activeViewListener);
+      activeWsListener = null;
     };
-    RL.off('ws.file.changed', onWsChange);
-    RL.off('upload.done', onWsChange);
-    RL.off('view.changed', onViewChanged);
-    RL.on('ws.file.changed', onWsChange);
-    RL.on('upload.done', onWsChange);
-    RL.on('view.changed', onViewChanged);
+    RL.on('ws.file.changed', activeWsListener);
+    RL.on('upload.done', activeWsListener);
+    RL.on('view.changed', activeViewListener);
 
     renderCrumbs();
     refresh();
