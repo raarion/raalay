@@ -1,5 +1,10 @@
 #!/usr/bin/env bash
 # install.sh — pasang RaaLay Linux ke ~/.local/share/raalay + entry desktop
+#
+# Dua layout yang didukung (perilaku sama persis):
+#   1) layout repo   : backends/linux-python/install.sh  — frontend di ../../frontend
+#   2) layout zip    : hasil release.yml — semua flat satu folder,
+#                      frontend/ + shared/ sebelah install.sh
 set -euo pipefail
 
 SRC="$(cd "$(dirname "$0")" && pwd)"
@@ -9,17 +14,28 @@ APPS="${HOME}/.local/share/applications"
 
 mkdir -p "$DEST" "$BIN" "$APPS"
 
-# copy backend + frontend (frontend dari root repo, bukan copy manual ke folder backend)
+# copy backend; bersihin dulu biar reinstall nggak ninggalin file lama/nest
+rm -rf "$DEST/raalay" "$DEST/raalay.py"
 cp -r "$SRC/raalay" "$DEST/"
 cp "$SRC/raalay.py" "$DEST/"
+
+# frontend + shared: coba repo root dulu (layout repo), lalu sebelah
+# install.sh (layout zip release)
 REPO_ROOT="$(cd "$SRC/../.." && pwd)"
-if [ -d "$REPO_ROOT/frontend" ]; then
-  rm -rf "$DEST/frontend"
-  cp -r "$REPO_ROOT/frontend" "$DEST/frontend"
+SRC_ROOT="$REPO_ROOT"
+if [ ! -d "$SRC_ROOT/frontend" ] && [ -d "$SRC/frontend" ]; then
+  SRC_ROOT="$SRC"
 fi
-if [ -d "$REPO_ROOT/shared" ]; then
+if [ -d "$SRC_ROOT/frontend" ]; then
+  rm -rf "$DEST/frontend"
+  cp -r "$SRC_ROOT/frontend" "$DEST/frontend"
+else
+  echo "PERINGATAN: frontend/ nggak ketemu (dicari di $REPO_ROOT dan $SRC)." >&2
+  echo "Server bakal menolak start; salin manual folder frontend/ ke $DEST/frontend" >&2
+fi
+if [ -d "$SRC_ROOT/shared" ]; then
   rm -rf "$DEST/shared"
-  cp -r "$REPO_ROOT/shared" "$DEST/shared"
+  cp -r "$SRC_ROOT/shared" "$DEST/shared"
 fi
 
 # launcher

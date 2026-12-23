@@ -50,3 +50,11 @@ unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -E "index.html|css/|js
 - Login dari WebView host (loopback) otomatis role `host` (kontrak §2.3).
 - Cleartext HTTP diizinkan (`usesCleartextTraffic` + network_security_config)
   karena v1 HTTP-only (kontrak §5.10).
+
+## CI
+
+Workflow `ci-android.yml` (GitHub Actions): Android SDK disiapkan dari
+cmdline-tools resmi Google (license di-accept, `platforms;android-34` +
+`build-tools;34.0.0`), lalu `./gradlew assembleDebug --no-daemon`, cek APK
+< 5 MB, dan verifikasi `assets/index.html`, `assets/css/`, `assets/js/`,
+`assets/constants.json` benar-benar masuk APK.
