@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RaaLay</string>
+    <string name="notif_channel_name">Server RaaLay</string>
+    <string name="notif_title">RaaLay jalan</string>
+    <string name="notif_text">Transfer file LAN aktif di port %1$d</string>
+    <string name="webview_fail">WebView gagal load server lokal</string>
+</resources>

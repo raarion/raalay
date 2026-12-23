@@ -1,0 +1,34 @@
+# build artifacts
+backends/windows-tauri/src-tauri/target/
+backends/windows-tauri/src-tauri/gen/
+backends/android/.gradle/
+backends/android/build/
+backends/android/app/build/
+backends/android/local.properties
+*.apk
+*.aab
+
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# frontend (tidak ada build, tapi vendor tetap di-commit)
+node_modules/
+
+# secrets
+*.keystore
+*.jks
+keystore.properties
+secrets.env
+
+# os / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# logs
+*.log

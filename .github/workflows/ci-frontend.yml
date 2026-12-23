@@ -1,0 +1,33 @@
+# ci-frontend.yml — lint statis frontend: forbiden pattern Chromium 53
+# (api-contract.md §6: tanpa async/await, ?., ??, gap, prefers-color-scheme)
+name: ci-frontend
+on:
+  push:
+    paths: ["frontend/**"]
+  pull_request:
+    paths: ["frontend/**"]
+
+jobs:
+  chromium53-guard:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Grep pola terlarang
+        run: |
+          ! grep -rEn 'async |await |\?\.|\?\?|gap:' frontend/js frontend/css frontend/index.html
+      - name: Cek nggak ada module ES / CDN runtime
+        run: |
+          ! grep -rEn 'type="module"|https?://cdn\.|googleapis\.com/js' frontend/
+      - name: Struktur file wajib ada
+        run: |
+          test -f frontend/index.html
+          test -f frontend/js/api.js
+          test -f frontend/js/state.js
+          test -f frontend/js/dom.js
+          test -f frontend/js/app.js
+          test -f frontend/js/views/login.js
+          test -f frontend/js/views/files.js
+          test -f frontend/js/views/uploads.js
+          test -f frontend/js/views/preview.js
+          test -f frontend/js/views/settings.js
+          test -f frontend/assets/vendor/qrcode.js

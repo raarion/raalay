@@ -1,0 +1,28 @@
+{
+  "app": "RaaLay",
+  "version": "1.0.0",
+  "contract_version": "1.0",
+  "platforms": ["windows", "linux", "android"],
+  "default_port": 8080,
+  "port_range_min": 8080,
+  "port_range_max": 8180,
+  "bind_address": "0.0.0.0",
+  "transfer_dir_name": "RaaLay",
+  "qr_code_prefix": "RL-",
+  "qr_code_ttl_seconds": 600,
+  "token_ttl_seconds": 28800,
+  "host_token_ttl_seconds": 86400,
+  "max_upload_bytes": 2147483648,
+  "max_text_edit_bytes": 2097152,
+  "login_rate_limit_attempts": 5,
+  "login_rate_limit_window_seconds": 60,
+  "auth_methods": ["password", "qr"],
+  "ws_close_invalid_token": 4401,
+  "ws_close_shutdown": 1001,
+  "cors": {
+    "allow_origin": "*",
+    "allow_methods": "GET, POST, PUT, DELETE, OPTIONS",
+    "allow_headers": "Authorization, Content-Type",
+    "max_age": 600
+  }
+}

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#1a73e8">
+<title>RaaLay</title>
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+
+<header class="app-header" id="appHeader" hidden>
+  <div class="brand">
+    <svg class="brand-logo" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M4 5h6v2H6v4H4V5zm16 0v6h-2V7h-4V5h6zM4 19v-6h2v4h4v2H4zm16 0h-6v-2h4v-4h2v6z"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/></svg>
+    <span class="brand-name">RaaLay</span>
+  </div>
+  <div class="conn" id="connStatus" title="Status koneksi">
+    <span class="conn-dot" id="connDot"></span>
+    <span class="conn-text" id="connText">-</span>
+  </div>
+  <nav class="topnav" id="topNav">
+    <button type="button" class="navbtn" id="navFiles">File</button>
+    <button type="button" class="navbtn" id="navSettings">Setelan</button>
+    <button type="button" class="navbtn navbtn-exit" id="navLogout">Keluar</button>
+  </nav>
+</header>
+
+<main id="view" class="app-view"></main>
+
+<!-- Panel progres upload -->
+<section class="upload-panel" id="uploadPanel" hidden>
+  <div class="upload-panel-head">
+    <span>Transfer</span>
+    <button type="button" class="btn-icon" id="uploadPanelClose" title="Tutup">&times;</button>
+  </div>
+  <div class="upload-panel-list" id="uploadList"></div>
+</section>
+
+<!-- Modal generik -->
+<div class="modal-backdrop" id="modalRoot" hidden></div>
+
+<!-- Toast -->
+<div class="toast-root" id="toastRoot"></div>
+
+<noscript><div style="padding:2em;text-align:center">RaaLay butuh JavaScript.</div></noscript>
+
+<script src="assets/vendor/qrcode.js"></script>
+<script src="js/state.js"></script>
+<script src="js/dom.js"></script>
+<script src="js/api.js"></script>
+<script src="js/views/login.js"></script>
+<script src="js/views/files.js"></script>
+<script src="js/views/uploads.js"></script>
+<script src="js/views/preview.js"></script>
+<script src="js/views/settings.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

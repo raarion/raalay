@@ -1,0 +1,33 @@
+# Cargo.toml — RaaLay backend Windows (Tauri 2 + axum)
+# Catatan: tauri di-gate ke Windows (cfg(windows)) karena UI host memakai
+# WebView2. Di Linux, cargo check tetap lulus untuk SEMUA logic non-GUI
+# (axum/auth/files/ws) dan binary bisa jalan headless buat dev/test.
+[package]
+name = "raalay"
+version = "1.0.0"
+edition = "2021"
+
+[dependencies]
+axum = { version = "0.7", features = ["multipart", "ws"] }
+tokio = { version = "1", features = ["full"] }
+tokio-util = { version = "0.7", features = ["io"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rand = "0.8"
+base64 = "0.22"
+uuid = { version = "1", features = ["v4"] }
+# tower-http disebut kontrak untuk cors; preflight 204 diimplement manual
+# di server.rs karena CorsLayer tower-http balikin 200 untuk preflight
+# (kontrak api-contract.md §5.7 minta 204).
+tower-http = { version = "0.5", features = ["cors"] }
+
+[target.'cfg(windows)'.dependencies]
+tauri = { version = "2", features = [] }
+
+[build-dependencies]
+[target.'cfg(windows)'.build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[profile.release]
+strip = true
+lto = true

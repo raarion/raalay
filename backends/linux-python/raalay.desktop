@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=RaaLay
+GenericName=Transfer File LAN
+Comment=Oper-operan file di jaringan lokal, tanpa cloud
+Exec=raalay
+Icon=raalay
+Terminal=false
+Categories=Network;FileTransfer;Utility;
+StartupNotify=true

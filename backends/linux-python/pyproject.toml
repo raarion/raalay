@@ -1,0 +1,18 @@
+# pyproject.toml — RaaLay backend Linux (stdlib saja, tanpa dependency runtime)
+[project]
+name = "raalay"
+version = "1.0.0"
+description = "RaaLay host server untuk Linux - transfer file LAN tanpa cloud"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { file = "../../LICENSE" }
+
+[project.scripts]
+raalay = "raalay:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["raalay"]

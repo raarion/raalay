@@ -1,0 +1,37 @@
+# ci-android.yml — assembleDebug + cek frontend masuk APK
+name: ci-android
+on:
+  push:
+    paths: ["backends/android/**", "shared/**", "frontend/**"]
+  pull_request:
+    paths: ["backends/android/**", "shared/**", "frontend/**"]
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - name: assembleDebug
+        working-directory: backends/android
+        run: ./gradlew assembleDebug --no-daemon
+      - name: APK < 5 MB
+        working-directory: backends/android
+        run: |
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          test -f "$APK"
+          SIZE=$(stat -c%s "$APK")
+          echo "APK size: $SIZE bytes"
+          test "$SIZE" -lt 5242880
+      - name: Frontend masuk APK (index.html, css/, js/)
+        working-directory: backends/android
+        run: |
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          unzip -l "$APK" | grep -q "assets/index.html"
+          unzip -l "$APK" | grep -q "assets/css/"
+          unzip -l "$APK" | grep -q "assets/js/"
+          unzip -l "$APK" | grep -q "assets/constants.json"

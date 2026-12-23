@@ -1,0 +1,6 @@
+{
+  "identifier": "default",
+  "description": "Kemampuan default window RaaLay (UI host)",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

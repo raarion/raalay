@@ -1,0 +1,64 @@
+# ci-contract.yml — pytest tests/contract/ vs backend Linux (kontrak penuh)
+name: ci-contract
+on:
+  push:
+    paths: ["backends/**", "shared/**", "tests/**", "scripts/**"]
+  pull_request:
+    paths: ["backends/**", "shared/**", "tests/**", "scripts/**"]
+
+jobs:
+  contract-vs-python:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest requests websocket-client
+      - name: Start backend Linux
+        run: |
+          cd backends/linux-python
+          nohup python3 raalay.py --no-browser --port 8080 --password raalay-test-pass > /tmp/raalay.log 2>&1 &
+          sleep 2
+      - name: Jalankan contract test
+        env:
+          RAALAY_BASE_URL: http://127.0.0.1:8080
+          RAALAY_TEST_PASSWORD: raalay-test-pass
+        run: python3 -m pytest tests/contract/ -v
+
+  contract-vs-rust-headless:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: pip install pytest requests websocket-client
+      - name: Build & start backend Rust headless
+        run: |
+          cd backends/windows-tauri/src-tauri
+          cargo build --quiet
+          nohup env RAALAY_DIR=/tmp/raalay-root RAALAY_FRONTEND=$GITHUB_WORKSPACE/frontend RAALAY_PASSWORD=raalay-test-pass ./target/debug/raalay > /tmp/raalay-rust.log 2>&1 &
+          sleep 3
+      - name: Jalankan contract test
+        env:
+          RAALAY_BASE_URL: http://127.0.0.1:8080
+          RAALAY_TEST_PASSWORD: raalay-test-pass
+        run: python3 -m pytest tests/contract/ -v
+
+  contract-vs-mock:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest requests websocket-client
+      - name: Start mock server
+        run: |
+          cd scripts
+          nohup python3 dev-mock-server.py --port 8080 --no-browser > /tmp/mock.log 2>&1 &
+          sleep 2
+      - name: Jalankan contract test
+        env:
+          RAALAY_BASE_URL: http://127.0.0.1:8080
+          RAALAY_TEST_PASSWORD: raalay-test-pass
+        run: python3 -m pytest tests/contract/ -v

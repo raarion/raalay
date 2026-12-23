@@ -1,0 +1,10 @@
+{
+  "name": "RaaLay",
+  "short_name": "RaaLay",
+  "description": "Transfer file LAN tanpa cloud",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5f6f8",
+  "theme_color": "#1a73e8",
+  "icons": []
+}

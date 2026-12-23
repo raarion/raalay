@@ -1,0 +1,27 @@
+# ci-windows-tauri.yml — cargo check + test di Windows (tauri full compile)
+name: ci-windows-tauri
+on:
+  push:
+    paths: ["backends/windows-tauri/**", "shared/**", "frontend/**"]
+  pull_request:
+    paths: ["backends/windows-tauri/**", "shared/**", "frontend/**"]
+
+jobs:
+  cargo-check:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: backends/windows-tauri/src-tauri
+      - name: cargo check (full tauri, WebView2)
+        working-directory: backends/windows-tauri/src-tauri
+        run: cargo check --all-targets
+      - name: cargo test (logic non-GUI)
+        working-directory: backends/windows-tauri/src-tauri
+        run: cargo test
+      - name: Cargo.toml frontendDist wajib nunjuk frontend bareng
+        run: |
+          $cfg = Get-Content backends/windows-tauri/src-tauri/tauri.conf.json -Raw | ConvertFrom-Json
+          if ($cfg.build.frontendDist -ne "../../../frontend") { throw "frontendDist salah" }

@@ -1,0 +1,31 @@
+%% RaaLay — alur pairing + transfer file (pendamping docs ideas §2)
+%% Diagram ini referensi section kontrak via label; bukan sumber kebenaran.
+sequenceDiagram
+    participant H as Host (server + UI)
+    participant G as Guest (browser)
+    Note over H: start server, bind 8080-8180 (§1.1)
+    H->>H: bikin password acak + token host (temp file 0600)
+    G->>H: GET /api/info (§2.2, tanpa auth)
+    H-->>G: platform, host_ip, port, capabilities (§1.6)
+    alt password pairing (§2.3)
+        G->>H: POST /api/auth/login {username, password}
+        H-->>G: {token, expires_at, role: guest}
+    else QR pairing (§2.4, §2.5)
+        H->>H: GET /api/auth/qr/generate (role host)
+        G->>H: POST /api/auth/qr {qr_code: RL-XXXXXX-YYYYYY}
+        Note over H: single-use, TTL 10 menit (docs D5)
+        H-->>G: {token, expires_at, role: guest}
+    end
+    G->>H: GET /api/files?path= (§3.2)
+    H-->>G: entries (dir dulu, frontend yang sortir)
+    G->>H: POST /api/files/upload multipart (§3.4, XHR progress)
+    H->>H: streaming ke file, max_upload_bytes (§3.4)
+    H-->>G: 201 {path, name, size, modified_at}
+    H-->>G: WS file.changed {created} (§4.1)
+    G->>H: GET /api/files/download?path=&inline=1&token= (§3.3)
+    Note over H: Range 206 partial buat seek video/audio
+    H-->>G: bytes + Content-Disposition inline
+    G->>H: GET/PUT /api/files/content (§3.5, §3.6)
+    Note over G: preview teks editable in-place
+    G->>H: POST /api/auth/logout (§2.6)
+    H-->>G: 204, token mati di server
