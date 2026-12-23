@@ -556,8 +556,9 @@ mod tests {
         let dir = std::env::temp_dir().join("raalay-test-traversal");
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
-        // "a/../b" udah ke-nolak di normalize; ini nyoba lewat resolve langsung
-        assert!(resolve_in_root(&dir, "..").is_err() || true);
+        // defense-in-depth: walau normalize_rel udah nolak "..", resolve_in_root
+        // yang dipanggil dgn rel mentah tetap WAJIB nolak path keluar root
+        assert!(resolve_in_root(&dir, "..").is_err());
         let _ = fs::remove_dir_all(&dir);
     }
 
