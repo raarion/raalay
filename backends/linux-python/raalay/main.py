@@ -7,6 +7,7 @@ import os
 import signal
 import sys
 import tempfile
+import threading
 import webbrowser
 
 from . import config
@@ -106,7 +107,10 @@ def main():
             os.remove(token_file)
         except OSError:
             pass
-        server.shutdown()
+        # server.shutdown() jangan dipanggil langsung di handler: handler jalan
+        # di thread yang sama dengan serve_forever -> join() deadlock
+        # (Ctrl-C/SIGTERM jadi nggak mati). Jalankan di thread terpisah.
+        threading.Thread(target=server.shutdown, daemon=True).start()
 
     signal.signal(signal.SIGINT, shutdown)
     signal.signal(signal.SIGTERM, shutdown)
