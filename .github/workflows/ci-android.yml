@@ -15,7 +15,24 @@ jobs:
         with:
           distribution: "temurin"
           java-version: "17"
-      - uses: android-actions/setup-android@v3
+      # android-actions/setup-android@v3 sempat gagal sendiri di runner
+      # (langkah setup-android failure sebelum assembleDebug). Penggantinya:
+      # cmdline-tools resmi Google + terima license + install paket yang
+      # dibutuhkan AGP — deterministik, nggak tergantung action pihak ketiga.
+      - name: Siapkan Android SDK (cmdline-tools + license)
+        run: |
+          ANDROID_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          sudo mkdir -p "$ANDROID_ROOT"
+          sudo chown -R "$USER:$USER" "$ANDROID_ROOT"
+          mkdir -p "$ANDROID_ROOT/cmdline-tools"
+          if [ ! -x "$ANDROID_ROOT/cmdline-tools/latest/bin/sdkmanager" ]; then
+            curl -fsSL -o /tmp/clt.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+            unzip -q /tmp/clt.zip -d "$ANDROID_ROOT/cmdline-tools"
+            mv "$ANDROID_ROOT/cmdline-tools/cmdline-tools" "$ANDROID_ROOT/cmdline-tools/latest"
+          fi
+          yes | "$ANDROID_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_ROOT/cmdline-tools/latest/bin/sdkmanager" --install \
+            "platform-tools" "platforms;android-34" "build-tools;34.0.0" > /dev/null
       - name: assembleDebug
         working-directory: backends/android
         run: ./gradlew assembleDebug --no-daemon

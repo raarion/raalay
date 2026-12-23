@@ -23,4 +23,17 @@ jobs:
           sleep 2
           curl -sf http://127.0.0.1:8080/api/health | grep -q '"ok": true'
           curl -sf http://127.0.0.1:8080/api/info | grep -q '"contract_version": "1.0"'
-          curl -sf "http://127.0.0.1:8080/api/files?path=../etc/passwd" -X GET -o /dev/null
+          # Traversal WAJIB ditolak backend (kontrak §3.1/§5.1 -> 400 INVALID_PATH).
+          # JANGAN pakai curl -f di sini: HTTP >= 400 bikin curl exit non-zero
+          # dan step gagal padahal backend-nya bertingkah benar.
+          # Assert status-nya eksplisit dgn token sah dari login.
+          TOKEN=$(curl -s -X POST http://127.0.0.1:8080/api/auth/login \
+            -H 'Content-Type: application/json' \
+            -d '{"username":"host","password":"smoke-pass"}' \
+            | python3 -c 'import json,sys; print(json.load(sys.stdin)["token"])')
+          test -n "$TOKEN"
+          CODE=$(curl -s -o /dev/null -w "%{http_code}" \
+            -H "Authorization: Bearer $TOKEN" \
+            "http://127.0.0.1:8080/api/files?path=../etc/passwd")
+          echo "traversal -> HTTP $CODE"
+          test "$CODE" = "400"

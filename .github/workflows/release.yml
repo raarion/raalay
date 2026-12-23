@@ -13,11 +13,14 @@ jobs:
       - name: Build Tauri app
         working-directory: backends/windows-tauri/src-tauri
         run: cargo build --release
+      # WAJIB working-directory: cargo tauri build mencari src-tauri/tauri.conf.json
+      # relatif ke CWD; dari root repo tidak ditemukan -> step gagal.
       - name: Bundle installer (msi/nsis)
+        working-directory: backends/windows-tauri/src-tauri
+        shell: pwsh
         run: |
           cargo install tauri-cli --version "^2" --locked
-          cargo tauri build --config backends/windows-tauri/src-tauri/tauri.conf.json
-        shell: pwsh
+          cargo tauri build
       - uses: actions/upload-artifact@v4
         with:
           name: raalay-windows
@@ -48,7 +51,20 @@ jobs:
         with:
           distribution: "temurin"
           java-version: "17"
-      - uses: android-actions/setup-android@v3
+      - name: Siapkan Android SDK (cmdline-tools + license)
+        run: |
+          ANDROID_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          sudo mkdir -p "$ANDROID_ROOT"
+          sudo chown -R "$USER:$USER" "$ANDROID_ROOT"
+          mkdir -p "$ANDROID_ROOT/cmdline-tools"
+          if [ ! -x "$ANDROID_ROOT/cmdline-tools/latest/bin/sdkmanager" ]; then
+            curl -fsSL -o /tmp/clt.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+            unzip -q /tmp/clt.zip -d "$ANDROID_ROOT/cmdline-tools"
+            mv "$ANDROID_ROOT/cmdline-tools/cmdline-tools" "$ANDROID_ROOT/cmdline-tools/latest"
+          fi
+          yes | "$ANDROID_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_ROOT/cmdline-tools/latest/bin/sdkmanager" --install \
+            "platform-tools" "platforms;android-34" "build-tools;34.0.0" > /dev/null
       - name: assembleRelease
         working-directory: backends/android
         run: ./gradlew assembleRelease --no-daemon
