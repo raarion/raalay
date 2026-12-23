@@ -1,6 +1,8 @@
 # api.py — dispatch + handler endpoint /api/* (kontrak §2, §3)
 import json
 import os
+import secrets
+import urllib.parse
 import socket
 import time
 
@@ -318,7 +320,15 @@ class Api:
             handler.send_header("Content-Range", "bytes %d-%d/%d" % (start, end, total))
         disp = "inline" if inline else "attachment"
         safe_name = name.replace('"', "'").replace("\r", "").replace("\n", "")
-        handler.send_header("Content-Disposition", '%s; filename="%s"' % (disp, safe_name))
+        # header HTTP cuma aman ASCII: fallback + filename* (RFC 5987)
+        ascii_name = "".join(c if 32 <= ord(c) < 127 else "_" for c in safe_name)
+        handler.send_header("Content-Disposition", "%s; filename=\"%s\"; filename*=UTF-8''%s" % (
+            disp, ascii_name, urllib.parse.quote(name, safe="", errors="replace")))
+        handler.send_header("X-Content-Type-Options", "nosniff")
+        if mime == "image/svg+xml":
+            # SVG bisa bawa <script>: jangan jalan di origin aplikasi
+            handler.send_header("Content-Security-Policy",
+                                "sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:")
         handler.send_cors()
         handler.send_header("Content-Length", str(length))
         handler.end_headers()
@@ -347,12 +357,11 @@ class Api:
             raise ApiError(413, "TOO_LARGE", "Kelebihan max_upload_bytes")
         reader = fsops.LimitedReader(handler.rfile, length)
         tmp_dir = self.root
-        fd_counter = [0]
 
         def on_file_start(field_name, filename):
-            fd_counter[0] += 1
+            # acak per part: request paralel nggak boleh berbagi tmp file
             return os.path.join(
-                tmp_dir, ".raalay-upload-%d-%d.tmp" % (os.getpid(), fd_counter[0])
+                tmp_dir, ".raalay-upload-%s.tmp" % secrets.token_hex(16)
             )
 
         try:

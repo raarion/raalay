@@ -3,12 +3,14 @@ import os
 import re
 import shutil
 import tempfile
+import threading
 import time
 
 from .paths import InvalidPath, normalize_rel, resolve_in_root, safe_children
 from . import config
 
 MAX_SEGMENT_BYTES = 255
+_FINALIZE_LOCK = threading.Lock()
 
 
 class FilesError(Exception):
@@ -227,8 +229,18 @@ def write_text(root, raw_rel, content, if_modified_since):
             raise FilesError(400, "INVALID_BODY", "if_modified_since harus angka")
         if ims != int(st.st_mtime):
             raise FilesError(409, "CONFLICT", "File berubah sejak terakhir dibaca")
-    with open(real, "wb") as f:
-        f.write(data)
+    # tulis ke tmp lalu ganti atomik: gagal di tengah nggak merusak file lama
+    fd, tmp = tempfile.mkstemp(prefix=".raalay-edit-", suffix=".tmp", dir=os.path.dirname(real))
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
+            f.flush()
+            os.fsync(f.fileno())
+        shutil.copymode(real, tmp)
+        os.replace(tmp, real)
+    except BaseException:
+        discard_tmp(tmp)
+        raise
     mtime = int(os.stat(real).st_mtime)
     return {"path": rel, "size": len(data), "modified_at": mtime}
 
@@ -354,7 +366,7 @@ def parse_multipart_stream(rfile, content_type, max_bytes, on_file_start):
         for h in head.split(b"\r\n"):
             if b":" in h:
                 k, v = h.split(b":", 1)
-                headers[k.strip().lower().decode("latin-1")] = v.strip().decode("latin-1")
+                headers[k.strip().lower().decode("latin-1")] = v.strip().decode("utf-8", "replace")
         disp = headers.get("content-disposition", "")
         name_m = re.search(r'name="([^"]*)"', disp)
         file_m = re.search(r'filename="([^"]*)"', disp)
@@ -437,10 +449,11 @@ def upload(root, raw_dir, name_override, tmp_path, original_name, overwrite):
     target_dir = os.path.dirname(real)
     if not os.path.isdir(target_dir):
         raise FilesError(404, "NOT_FOUND", "Direktori target nggak ada")
-    if os.path.exists(real) and not overwrite:
-        raise FilesError(409, "CONFLICT", "Target udah ada")
-    # pindah atomik ke target
-    os.replace(tmp_path, real)
+    with _FINALIZE_LOCK:
+        if os.path.exists(real) and not overwrite:
+            raise FilesError(409, "CONFLICT", "Target udah ada")
+        # pindah atomik ke target
+        os.replace(tmp_path, real)
     st = os.stat(real)
     return {
         "path": rel,

@@ -16,6 +16,8 @@ jobs:
           python-version: "3.12"
       - name: py_compile semua module
         run: python3 -m py_compile backends/linux-python/raalay.py backends/linux-python/raalay/*.py scripts/dev-mock-server.py
+      - name: Tes integritas data (stdlib)
+        run: python3 -m unittest discover -s backends/linux-python/tests -v
       - name: Smoke start server + health
         run: |
           cd backends/linux-python
