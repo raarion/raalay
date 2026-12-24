@@ -288,7 +288,18 @@ class ApiHandler(
         if (range != null) {
             resp.headers["Content-Range"] = "bytes %d-%d/%d".format(range.start, range.end, total)
         }
-        resp.headers["Content-Disposition"] = "%s; filename=\"%s\"".format(disp, safeName)
+        // header HTTP cuma aman ASCII: fallback + filename* (RFC 5987)
+        val asciiName = safeName.map { if (it.code in 32..126) it else '_' }.joinToString("")
+        val encodedName = java.net.URLEncoder.encode(name, "UTF-8")
+            .replace("+", "%20").replace("*", "%2A")
+        resp.headers["Content-Disposition"] =
+            "$disp; filename=\"$asciiName\"; filename*=UTF-8''$encodedName"
+        resp.headers["X-Content-Type-Options"] = "nosniff"
+        if (mime == "image/svg+xml") {
+            // SVG bisa bawa <script>: jangan jalan di origin aplikasi
+            resp.headers["Content-Security-Policy"] =
+                "sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:"
+        }
         return resp
     }
 

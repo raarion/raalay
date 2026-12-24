@@ -2,6 +2,7 @@
 package com.raalay.app
 
 import android.app.Activity
+import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import com.raalay.app.server.Constants
@@ -71,6 +72,11 @@ class MainActivity : Activity() {
         if (isDebug) {
             Log.i(TAG, "Password guest: ${auth.password}")
         }
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        HostWebView.onActivityResult(requestCode, resultCode, data)
     }
 
     override fun onDestroy() {

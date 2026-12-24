@@ -3,6 +3,7 @@ name: ci-android
 on:
   push:
     paths: ["backends/android/**", "shared/**", "frontend/**"]
+  workflow_dispatch:
   pull_request:
     paths: ["backends/android/**", "shared/**", "frontend/**"]
 
@@ -52,3 +53,9 @@ jobs:
           unzip -l "$APK" | grep -q "assets/css/"
           unzip -l "$APK" | grep -q "assets/js/"
           unzip -l "$APK" | grep -q "assets/constants.json"
+      - name: Unggah APK debug
+        uses: actions/upload-artifact@v4
+        with:
+          name: raalay-debug-apk
+          path: backends/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
