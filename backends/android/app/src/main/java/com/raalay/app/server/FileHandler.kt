@@ -191,7 +191,8 @@ class FileHandler(val root: File) {
             throw FilesError(413, "TOO_LARGE", "file > 2 MiB")
         val bytes = real.readBytes()
         val text = try {
-            String(bytes, Charsets.UTF_8)  // strict decode (kontrak §3.5)
+            // String() diam-diam mengganti byte rusak; decoder ini melempar error
+            Charsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(bytes)).toString()
         } catch (e: Exception) {
             throw FilesError(400, "INVALID_BODY", "file bukan teks UTF-8 yang valid")
         }

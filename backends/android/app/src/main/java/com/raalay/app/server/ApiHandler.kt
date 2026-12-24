@@ -281,7 +281,8 @@ class ApiHandler(
             if (range != null) 206 else 200,
             mime,
             ByteArray(0),
-            inputStream = java.io.FileInputStream(real),
+            // Range: mulai dari offset yang diminta, bukan dari awal file
+            inputStream = java.io.FileInputStream(real).apply { channel.position(start) },
             contentLengthOverride = length,
         )
         resp.headers["Accept-Ranges"] = "bytes"  // wajib buat seek video/audio
@@ -313,12 +314,16 @@ class ApiHandler(
             tmp.delete()
             throw ApiError(413, "TOO_LARGE", "Kelebihan max_upload_bytes")
         }
-        val payload = files.finalizeUpload(
-            mp.fieldPath ?: "",
-            mp.fieldName ?: mp.fileName ?: "file",
-            tmp,
-            mp.overwrite,
-        )
+        val payload = try {
+            files.finalizeUpload(
+                mp.fieldPath ?: "",
+                mp.fieldName ?: mp.fileName ?: "file",
+                tmp,
+                mp.overwrite,
+            )
+        } finally {
+            tmp.delete()  // sukses: udah dipindah; ditolak (409 dll): jangan nyampah
+        }
         wsHub.broadcast(
             "file.changed",
             JSONObject().put("path", payload.getString("path")).put("action", "created"),

@@ -127,10 +127,14 @@ class RaalayServer(
         var buf = ByteArray(0)
         var writtenTotal = 0L
 
+        // jangan baca melewati Content-Length: socket keep-alive bakal nge-block
+        var remaining = session.headers["content-length"]?.toLongOrNull() ?: Long.MAX_VALUE
         fun readMore(): Boolean {
+            if (remaining <= 0) return false
             val chunk = ByteArray(65536)
-            val n = input.read(chunk)
+            val n = input.read(chunk, 0, minOf(chunk.size.toLong(), remaining).toInt())
             if (n < 0) return false
+            remaining -= n
             buf += chunk.copyOf(n)
             return true
         }
@@ -145,8 +149,13 @@ class RaalayServer(
 
         // preamble: baca sampai boundary pertama
         while (true) {
-            val (line, rest) = readLine(buf, ::readMore)
-            buf = rest
+            val eol = indexOf(buf, "\r\n".toByteArray())
+            if (eol < 0) {
+                if (!readMore()) throw ApiHandler.ApiError(400, "INVALID_BODY", "Multipart rusak (eof)")
+                continue
+            }
+            val line = buf.copyOf(eol)
+            buf = buf.copyOfRange(eol + 2, buf.size)
             if (line.contentEquals(first)) break
         }
 
@@ -168,6 +177,7 @@ class RaalayServer(
             throw ApiHandler.ApiError(status, code, msg)
         }
 
+        try {
         while (true) {
             // headers part
             var headerBytes = ByteArray(0)
@@ -212,6 +222,7 @@ class RaalayServer(
                     } else if (name == "overwrite") {
                         parts.overwrite = String(data, Charsets.UTF_8) in listOf("true", "1")
                     }
+                    closeCurrentFile()
                     break
                 }
                 // emit aman: sisain tail seukuran delimiter buat deteksi lintas-chunk
@@ -231,8 +242,10 @@ class RaalayServer(
             }
 
             // setelah delimiter: "--" = closing, "\r\n" = part berikut
+            while (buf.size < 2 && readMore()) { /* tunggu 2 byte */ }
             if (indexOf(buf, "--".toByteArray()) == 0) {
-                closeCurrentFile()
+                // habiskan sisa body biar koneksi keep-alive tetap bersih
+                while (readMore()) buf = ByteArray(0)
                 break
             }
             if (indexOf(buf, "\r\n".toByteArray()) == 0) {
@@ -241,6 +254,11 @@ class RaalayServer(
                 closeCurrentFile()
                 fail("Multipart rusak (delimiter)")
             }
+        }
+        } catch (e: Exception) {
+            closeCurrentFile()
+            parts.fileTmp?.delete()
+            throw e
         }
         return parts
     }
@@ -254,16 +272,6 @@ class RaalayServer(
             return i
         }
         return -1
-    }
-
-    private fun readLine(buf: ByteArray, readMore: () -> Boolean): Pair<ByteArray, ByteArray> {
-        while (true) {
-            val idx = indexOf(buf, "\r\n".toByteArray())
-            if (idx >= 0) {
-                return buf.copyOf(idx) to buf.copyOfRange(idx + 2, buf.size)
-            }
-            if (!readMore()) throw ApiHandler.ApiError(400, "INVALID_BODY", "Multipart rusak (eof)")
-        }
     }
 
     // ---- frontend statis dari assets (path safety) ----
@@ -354,7 +362,9 @@ class RaalayServer(
         } else if (resp.status == 204) {
             newFixedLengthResponse(status, resp.mime, "")
         } else {
-            newFixedLengthResponse(status, resp.mime, String(resp.body, Charsets.ISO_8859_1))
+            // kirim byte apa adanya; lewat String bikin UTF-8 ter-encode dua kali
+            newFixedLengthResponse(status, resp.mime,
+                java.io.ByteArrayInputStream(resp.body), resp.body.size.toLong())
         }
         for ((k, v) in resp.headers) nanoResp.addHeader(k, v)
         addCors(nanoResp)
