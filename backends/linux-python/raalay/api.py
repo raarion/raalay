@@ -2,6 +2,7 @@
 import json
 import os
 import secrets
+import threading
 import urllib.parse
 import socket
 import time
@@ -29,6 +30,7 @@ class Api:
         self.root = root
         self.frontend_dir = frontend_dir
         self.auth = AuthManager(password=password)
+        self.stop_hook = None  # diisi main.py
         self.hub = None  # di-set server.py (WsHub)
         self.started_at = time.time()
         self.platform = platform
@@ -182,6 +184,23 @@ class Api:
                 raise ApiError(403, "FORBIDDEN", "Cuma host yang boleh")
             payload = self.auth.qr_generate(self.host_ip, handler.server.server_address[1])
             handler.reply_json(200, payload)
+            return True
+
+        # --- khusus host di komputer ini (Linux) ---
+        if (path, method) in (("/api/host/access", "GET"), ("/api/host/stop", "POST")):
+            ip = handler.client_address[0]
+            if sess["role"] != "host" or not (ip.startswith("127.") or ip == "::1"):
+                raise ApiError(403, "FORBIDDEN", "Cuma host yang boleh")
+            if method == "GET":
+                handler.reply_json(200, {
+                    "password": self.auth.password,
+                    "lan_url": "http://%s:%d/" % (self.host_ip, handler.server.server_address[1]),
+                })
+                return True
+            handler.reply_empty(204)
+            if self.stop_hook:
+                # jeda dikit biar response sempat terkirim
+                threading.Timer(0.3, self.stop_hook).start()
             return True
 
         if path == "/api/auth/logout" and method == "POST":

@@ -46,7 +46,11 @@ LAUNCH
 chmod +x "$BIN/raalay"
 
 # entry desktop
-cp "$SRC/raalay.desktop" "$APPS/"
+# Exec pakai path absolut: menu nggak selalu punya ~/.local/bin di PATH
+sed "s|^Exec=.*|Exec=\"$BIN/raalay\"|" "$SRC/raalay.desktop" > "$APPS/raalay.desktop"
+ICONS="${HOME}/.local/share/icons/hicolor/scalable/apps"
+mkdir -p "$ICONS"
+cp "$SRC/raalay.svg" "$ICONS/"
 
 echo "Terpasang di $DEST"
 echo "Jalan: $BIN/raalay   (atau: python3 $DEST/raalay.py)"

@@ -36,7 +36,7 @@ jobs:
         run: |
           mkdir -p dist/raalay-linux
           cp -r frontend shared dist/raalay-linux/
-          cp -r backends/linux-python/raalay backends/linux-python/raalay.py backends/linux-python/install.sh backends/linux-python/raalay.desktop backends/linux-python/README.md dist/raalay-linux/
+          cp -r backends/linux-python/raalay backends/linux-python/raalay.py backends/linux-python/install.sh backends/linux-python/raalay.desktop backends/linux-python/raalay.svg backends/linux-python/uninstall.sh backends/linux-python/README.md dist/raalay-linux/
           cd dist && zip -r raalay-linux.zip raalay-linux
       - uses: actions/upload-artifact@v4
         with:

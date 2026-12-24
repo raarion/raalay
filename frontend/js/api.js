@@ -269,6 +269,8 @@
   api.info = info;
   api.login = login;
   api.qrLogin = qrLogin;
+  api.hostAccess = function () { return request('GET', '/api/host/access'); };
+  api.hostStop = function () { return request('POST', '/api/host/stop'); };
   api.qrGenerate = qrGenerate;
   api.logout = logout;
   api.me = me;

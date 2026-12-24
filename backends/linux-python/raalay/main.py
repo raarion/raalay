@@ -6,8 +6,8 @@ import json
 import os
 import signal
 import sys
-import tempfile
 import threading
+import urllib.request
 import webbrowser
 
 from . import config
@@ -34,13 +34,41 @@ def resolve_frontend(explicit=None):
     raise SystemExit("Folder frontend/ nggak ketemu. Pakai --frontend atau install.sh.")
 
 
+def host_state_path():
+    base = os.environ.get("XDG_RUNTIME_DIR") or os.path.expanduser("~/.cache/raalay")
+    os.makedirs(base, mode=0o700, exist_ok=True)
+    return os.path.join(base, "raalay-host.json")
+
+
 def write_host_token_file(token, url):
-    """Auto-login host: token ditulis ke file temp 0600 (docs ideas §3.2)."""
-    fd, path = tempfile.mkstemp(prefix="raalay-host-token-", suffix=".json")
-    os.fchmod(fd, 0o600)
+    """Auto-login host: token ditulis ke file 0600 (docs ideas §3.2)."""
+    path = host_state_path()
+    try:
+        os.remove(path)
+    except OSError:
+        pass
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     with os.fdopen(fd, "w") as f:
         json.dump({"token": token, "url": url}, f)
     return path
+
+
+def running_host_url():
+    """URL UI host kalau RaaLay sudah jalan, selain itu None."""
+    try:
+        with open(host_state_path()) as f:
+            state = json.load(f)
+        base = state["url"].split("/?")[0]
+        req = urllib.request.Request(
+            base + "/api/auth/me", headers={"Authorization": "Bearer " + state["token"]})
+        # tanpa proxy: ini selalu loopback
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with opener.open(req, timeout=2) as r:
+            if json.load(r).get("role") == "host":
+                return state["url"]
+    except (OSError, ValueError, KeyError):
+        pass
+    return None
 
 
 def main():
@@ -53,6 +81,14 @@ def main():
     ap.add_argument("--frontend", default=None, help="Folder frontend (default: repo frontend/)")
     ap.add_argument("--no-browser", action="store_true", help="Jangan buka browser")
     args = ap.parse_args()
+
+    # diklik lagi dari menu (tanpa argumen): buka UI yang sudah jalan
+    if len(sys.argv) == 1:
+        running = running_host_url()
+        if running:
+            print("RaaLay sudah jalan, membuka UI host.")
+            webbrowser.open(running)
+            return
 
     # transfer root
     root = os.path.abspath(os.path.expanduser(args.dir or ("~/" + config.CONSTANTS["transfer_dir_name"])))
@@ -112,6 +148,7 @@ def main():
         # (Ctrl-C/SIGTERM jadi nggak mati). Jalankan di thread terpisah.
         threading.Thread(target=server.shutdown, daemon=True).start()
 
+    api.stop_hook = lambda: shutdown(None, None)
     signal.signal(signal.SIGINT, shutdown)
     signal.signal(signal.SIGTERM, shutdown)
 

@@ -138,3 +138,11 @@ Pakai IIFE namespace `window.RL`, fetch untuk endpoint, XHR untuk upload
 `ci-contract` (suite penuh vs Python + Rust headless + mock),
 `ci-windows-tauri` (cargo check/test full), `ci-android` (assembleDebug +
 cek isi APK), `release` (msi/exe + zip + apk per tag `v*`).
+
+## Pasang di Linux (satu perintah)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/raarion/raalay/main/get.sh | bash
+```
+
+Perbarui dengan perintah yang sama. Hapus dengan `bash backends/linux-python/uninstall.sh` (folder `~/RaaLay` tidak dihapus).

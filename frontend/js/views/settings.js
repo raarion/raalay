@@ -59,6 +59,15 @@
       dom.el('p', { class: 'settings-row-hint', text: 'Guest di LAN yang sama buka alamat ini di browser, lalu login pakai password atau kode QR.' })
     ]));
 
+    // ---- akses host (backend yang belum punya endpoint ini: section nggak muncul)
+    if (isHost) {
+      var accessSlot = dom.el('div');
+      container.appendChild(accessSlot);
+      RL.api.hostAccess().then(function (res) {
+        accessSlot.appendChild(accessSection(res));
+      }, function () {});
+    }
+
     // ---- QR pairing (host only, kontrak §2.5) ----
     if (isHost && (state.capabilities || {}).qr_pairing) {
       container.appendChild(qrSection());
@@ -70,6 +79,40 @@
         dom.el('span', { text: v })
       ]);
     }
+  }
+
+  function accessSection(res) {
+    var armed = false;
+    var stopBtn = dom.el('button', { class: 'btn', text: 'Hentikan server' });
+    stopBtn.addEventListener('click', function () {
+      if (!armed) {
+        armed = true;
+        stopBtn.textContent = 'Klik lagi untuk menghentikan';
+        setTimeout(function () { armed = false; stopBtn.textContent = 'Hentikan server'; }, 4000);
+        return;
+      }
+      RL.api.hostStop().then(function () {
+        document.body.innerHTML = '';
+        document.body.appendChild(dom.el('p', {
+          style: 'padding:24px',
+          text: 'Server RaaLay sudah berhenti. Buka lagi dari menu aplikasi.'
+        }));
+      }, function (err) {
+        dom.toast('Gagal menghentikan: ' + err.message, 'err');
+      });
+    });
+    function row(k, v) {
+      return dom.el('div', { class: 'kv' }, [
+        dom.el('span', { class: 'kv-key', text: k }),
+        dom.el('span', { class: 'mono', text: v })
+      ]);
+    }
+    return dom.el('section', { class: 'settings-section' }, [
+      dom.el('h2', { text: 'Akses host' }),
+      row('Alamat', res.lan_url),
+      row('Password', res.password),
+      stopBtn
+    ]);
   }
 
   function qrSection() {
