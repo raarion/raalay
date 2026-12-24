@@ -34,6 +34,12 @@ android {
         }
     }
 
+    // gagalkan build kalau ada API yang lebih baru dari minSdk (Android 7)
+    lint {
+        checkOnly += "NewApi"
+        abortOnError = true
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

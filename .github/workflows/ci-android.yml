@@ -37,6 +37,9 @@ jobs:
       - name: assembleDebug
         working-directory: backends/android
         run: ./gradlew assembleDebug --no-daemon
+      - name: Lint API level (minSdk 24)
+        working-directory: backends/android
+        run: ./gradlew lintDebug --no-daemon
       - name: APK < 5 MB
         working-directory: backends/android
         run: |

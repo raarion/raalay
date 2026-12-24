@@ -1,11 +1,11 @@
 // AuthManager.kt — token store, rate limit, QR pairing (kontrak §2.3-§2.7, §5.2-§5.4)
 package com.raalay.app.server
 
+import android.util.Base64
 import org.json.JSONArray
 import org.json.JSONObject
 import java.security.SecureRandom
 import java.util.concurrent.ConcurrentHashMap
-import java.util.Base64
 import kotlin.math.abs
 
 class AuthManager(val password: String) {
@@ -33,7 +33,8 @@ class AuthManager(val password: String) {
     private fun newToken(): String {
         val bytes = ByteArray(32)
         rng.nextBytes(bytes)
-        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
+        // android.util.Base64: java.util.Base64 baru ada di API 26 (crash di Android 7)
+        return Base64.encodeToString(bytes, Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP)
     }
 
     fun issue(role: String, username: String): Pair<String, Long> {
