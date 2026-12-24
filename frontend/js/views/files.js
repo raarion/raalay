@@ -141,7 +141,7 @@
         acts.appendChild(del);
       }
 
-      var row = dom.el('div', { class: 'file-row' }, [icon, main, acts]);
+      var row = dom.el('div', { class: 'file-row kind-' + kind }, [icon, main, acts]);
       row.addEventListener('click', function () {
         if (isDir) { navigate(entry.path); }
         else if (RL.views.preview) { RL.views.preview.show(entry); }
@@ -212,7 +212,10 @@
       var entries = sortEntries(state.files);
       if (!entries.length) {
         listBox.appendChild(dom.el('div', { class: 'file-list' }, [
-          dom.el('div', { class: 'files-empty', text: state.currentPath ? 'Folder kosong.' : 'Transfer root kosong. Upload file pertama!' })
+          dom.el('div', { class: 'files-empty' }, [
+            dom.el('img', { src: 'assets/icons/raalay.svg', alt: '' }),
+            'Belum ada file di sini. Tekan Upload untuk mengirim yang pertama.'
+          ])
         ]));
         return;
       }

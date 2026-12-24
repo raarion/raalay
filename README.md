@@ -1,8 +1,42 @@
-# RaaLay
+<p align="center">
+  <img src="docs/assets/raalay.svg" width="96" alt="Logo RaaLay">
+</p>
+<h1 align="center">RaaLay</h1>
+<p align="center"><b>Dari sini ke situ, tanpa lewat internet.</b><br>
+Oper file antara HP dan komputer lewat Wi-Fi sendiri. Tanpa akun, tanpa awan.</p>
 
-**Transfer file LAN tanpa cloud, tanpa akun, tanpa internet.** Satu device
-jalanin server kecil; device lain di LAN yang sama buka browser dan langsung
-oper-operan file. Nama: pelesetan "relay" — Raa (branding) + Relay.
+<p align="center">
+  <a href="https://github.com/raarion/raalay/releases/download/apk-latest/raalay-debug.apk"><b>⬇ Unduh APK Android</b></a>
+  &nbsp;|&nbsp;
+  <a href="#pasang-di-linux"><b>Pasang di Linux</b></a>
+</p>
+
+<p align="center">
+  <img src="docs/assets/app-desktop.png" width="68%" alt="RaaLay di komputer">
+  <img src="docs/assets/app-mobile.png" width="22%" alt="RaaLay di HP">
+</p>
+
+## Pasang di Linux
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/raarion/raalay/main/get.sh | bash
+```
+
+Tanpa `sudo`. Butuh `curl` dan Python 3.8+. Perbarui dengan perintah yang sama, lalu jalankan **RaaLay** dari menu aplikasi.
+Menghapus: `rm -rf ~/.local/share/raalay ~/.local/bin/raalay ~/.local/share/applications/raalay.desktop` (folder `~/RaaLay` tetap ada).
+
+## Pasang di Android (7.0+)
+
+[Unduh `raalay-debug.apk`](https://github.com/raarion/raalay/releases/download/apk-latest/raalay-debug.apk), buka filenya, lalu izinkan pemasangan dari sumber tidak dikenal.
+
+> **Jujur saja:** ini masih APK debug untuk pemakaian pribadi. Saat memperbarui, Anda mungkin harus uninstall versi lama, dan file di dalam aplikasi ikut terhapus.
+
+## Kenapa RaaLay
+
+- Tamu tidak perlu memasang apa pun, cukup browser.
+- File tidak pernah keluar dari jaringan lokal Anda.
+- Login dengan password atau kode QR sekali pakai.
+- Unggah, unduh, pratinjau, ganti nama, dan buat folder dari satu halaman.
 
 ## Isi repo
 
@@ -20,59 +54,6 @@ oper-operan file. Nama: pelesetan "relay" — Raa (branding) + Relay.
 Satu frontend, tiga backend, satu kontrak. Frontend di-share ke ketiga
 backend lewat mekanisme di docs — bukan copy folder (lihat §3 di
 `docs/ideas-concepts-mechanism.md`).
-
-## Quick start
-
-### Linux (host)
-
-```bash
-cd backends/linux-python
-python3 raalay.py
-```
-
-- Server jalan di `http://0.0.0.0:8080` (kepakai → cari kosong berikutnya di
-  8080–8180, kontrak §1.1).
-- Terminal nge-print **password guest** (acak 8 karakter) + URL UI host.
-- Browser kebuka otomatis (auto-login host via `?host_token=...`).
-- Guest di LAN buka `http://<ip-host>:8080/`, login pakai password atau
-  kode QR dari Setelan → Pairing QR.
-
-Opsi: `--port 9000 --dir ~/transfer --password rahasia --no-browser`.
-Install permanen: `./install.sh` (copy ke `~/.local/share/raalay` + launcher).
-
-### Windows (host)
-
-```powershell
-cd backends/windows-tauri/src-tauri
-cargo tauri dev        # butuh Rust + WebView2 (ada di Windows 10/11)
-```
-
-Window Tauri terbuka → UI host sama persis dengan Linux. Build installer:
-`cargo tauri build` → `.msi`/`.exe`.
-
-Di Linux, crate ini jalan **headless** (server aja, tanpa UI) — berguna buat
-test: `cargo run` dengan env `RAALAY_DIR`, `RAALAY_FRONTEND`,
-`RAALAY_PASSWORD`.
-
-### Android (host)
-
-```bash
-cd backends/android
-./gradlew assembleDebug
-adb install app/build/outputs/apk/debug/app-debug.apk
-```
-
-- APK ~1 MB (debug, tanpa shrink). Server NanoHTTPD jalan sebagai foreground service (notifikasi
-  persistent, tetap hidup saat layar mati).
-- Transfer root: app-private storage (`getExternalFilesDir`).
-- Guest nyambung ke `http://<ip-android>:8080/` di Wi-Fi/hotspot yang sama.
-
-### Guest (perangkat manapun)
-
-1. Buka browser ke `http://<ip-host>:<port>/`.
-2. Login: password, atau tukar kode QR yang host tampilkan.
-3. Browse, preview (teks bisa diedit in-place), upload dengan progress bar,
-   download, rename, mkdir, delete.
 
 ## Dev: mock server
 
@@ -138,11 +119,3 @@ Pakai IIFE namespace `window.RL`, fetch untuk endpoint, XHR untuk upload
 `ci-contract` (suite penuh vs Python + Rust headless + mock),
 `ci-windows-tauri` (cargo check/test full), `ci-android` (assembleDebug +
 cek isi APK), `release` (msi/exe + zip + apk per tag `v*`).
-
-## Pasang di Linux (satu perintah)
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/raarion/raalay/main/get.sh | bash
-```
-
-Perbarui dengan perintah yang sama. Hapus dengan `bash backends/linux-python/uninstall.sh` (folder `~/RaaLay` tidak dihapus).

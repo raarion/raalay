@@ -7,6 +7,9 @@ on:
   pull_request:
     paths: ["backends/android/**", "shared/**", "frontend/**"]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-22.04
@@ -34,6 +37,11 @@ jobs:
           yes | "$ANDROID_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           "$ANDROID_ROOT/cmdline-tools/latest/bin/sdkmanager" --install \
             "platform-tools" "platforms;android-34" "build-tools;34.0.0" > /dev/null
+      # kunci debug yang sama antar-build (selama cache GitHub masih ada)
+      - uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: raalay-debug-keystore-v1
       - name: assembleDebug
         working-directory: backends/android
         run: ./gradlew assembleDebug --no-daemon
@@ -62,3 +70,12 @@ jobs:
           name: raalay-debug-apk
           path: backends/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+      - name: Terbitkan APK ke rilis "apk-latest"
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp backends/android/app/build/outputs/apk/debug/app-debug.apk raalay-debug.apk
+          gh release view apk-latest >/dev/null 2>&1 || gh release create apk-latest --prerelease \
+            --title "RaaLay APK (debug)" --notes "Build debug otomatis dari branch main."
+          gh release upload apk-latest raalay-debug.apk --clobber

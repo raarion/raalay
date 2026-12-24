@@ -107,12 +107,13 @@
       return [form];
     }
 
-    var logoHtml = '<svg class="brand-logo" viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path fill="currentColor" d="M4 5h6v2H6v4H4V5zm16 0v6h-2V7h-4V5h6zM4 19v-6h2v4h4v2H4zm16 0h-6v-2h4v-4h2v6z"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/></svg>';
+    var logoHtml = '<img class="brand-logo" src="assets/icons/raalay.svg" alt="">';
     var card = dom.el('div', { class: 'login-card' }, [
       dom.el('div', { class: 'login-brand' }, [
         dom.el('div', { html: logoHtml }),
         dom.el('h1', { text: 'RaaLay' })
       ]),
+      dom.el('p', { class: 'login-tag', text: 'Dari sini ke situ, tanpa lewat internet.' }),
       dom.el('p', { class: 'login-host', text: hostLabel }),
       tabs,
       errLine,

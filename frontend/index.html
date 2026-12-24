@@ -3,18 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<meta name="theme-color" content="#1a73e8">
+<meta name="theme-color" content="#0b1f33">
 <title>RaaLay</title>
 <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/layout.css">
 <link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="icon" href="assets/icons/raalay.svg">
 </head>
 <body>
 
+<div class="splash" id="splash">
+  <svg viewBox="0 0 220 120" aria-hidden="true"><path class="route" d="M30 90C30 20 190 100 190 30" fill="none" stroke="#1557ff" stroke-width="6" stroke-linecap="round"/><circle cx="30" cy="90" r="12" fill="#fff"/><circle class="packet" cx="190" cy="30" r="12" fill="#ffb020"/></svg>
+  <h1>RaaLay</h1>
+  <p>Dari sini ke situ, tanpa lewat internet.</p>
+</div>
+
 <header class="app-header" id="appHeader" hidden>
   <div class="brand">
-    <svg class="brand-logo" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M4 5h6v2H6v4H4V5zm16 0v6h-2V7h-4V5h6zM4 19v-6h2v4h4v2H4zm16 0h-6v-2h4v-4h2v6z"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/></svg>
+    <img class="brand-logo" src="assets/icons/raalay.svg" alt="">
     <span class="brand-name">RaaLay</span>
   </div>
   <div class="conn" id="connStatus" title="Status koneksi">
@@ -47,6 +55,7 @@
 
 <noscript><div style="padding:2em;text-align:center">RaaLay butuh JavaScript.</div></noscript>
 
+<script src="js/splash.js"></script>
 <script src="assets/vendor/qrcode.js"></script>
 <script src="js/state.js"></script>
 <script src="js/dom.js"></script>

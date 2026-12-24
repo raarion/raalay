@@ -1,0 +1,48 @@
+/* theme.css — identitas "jalur langsung". Chromium 53: tanpa flex gap. */
+@font-face { font-family: "RL Sora"; font-weight: 700; font-display: swap; src: url(../assets/fonts/sora-700.woff2) format("woff2"); }
+:root { --bg:#eef3f7; --surface:#fff; --surface-2:#e6edf4; --fg:#0b1f33; --fg-soft:#526579; --line:#d3dee8; --accent:#1557ff; --accent-soft:#e2eaff; --signal:#ffb020; --radius:12px; --shadow:0 10px 30px rgba(11,31,51,.12); --header-h:60px; }
+body[data-theme="dark"] { --bg:#0b1a2b; --surface:#12263c; --surface-2:#19314c; --fg:#eaf1f8; --fg-soft:#9db2c7; --line:#26425f; --accent:#6f9bff; --accent-fg:#06122b; --accent-soft:#1c3561; --shadow:0 10px 30px rgba(0,0,0,.35); }
+h1,h2,h3,.brand-name { font-family:"RL Sora",Roboto,sans-serif; font-weight:700; letter-spacing:-.02em; }
+button:focus,a:focus { outline:2px solid var(--signal); outline-offset:2px; }
+.app-header { padding:0 16px; }
+.brand-logo { width:28px; height:28px; }
+.brand-name { font-size:18px; }
+.navbtn { font-weight:600; border-radius:999px; padding-left:14px; padding-right:14px; }
+.btn { font-weight:600; min-height:42px; border-radius:10px; padding:9px 16px; }
+.btn-primary { box-shadow:0 6px 16px rgba(21,87,255,.28); }
+.input { min-height:44px; }
+.input:focus { box-shadow:0 0 0 3px var(--accent-soft); }
+.login-wrap { align-items:center; }
+.login-card { margin-top:0; padding:30px 26px; border-radius:20px; }
+.login-brand .brand-logo { width:64px; height:64px; }
+.login-brand h1 { font-size:28px; margin:10px 0 0; }
+.login-tag { text-align:center; color:var(--fg-soft); margin:0 0 4px; }
+.toolbar .btn-primary { padding-left:22px; padding-right:22px; }
+.crumbs { background:none; border:0; padding:6px 0; }
+.crumb.current { font-family:"RL Sora",Roboto,sans-serif; font-size:20px; }
+.file-list { border-radius:16px; }
+.file-row { padding:12px 14px; }
+.file-icon { width:42px; height:42px; line-height:42px; border-radius:11px; margin-right:12px; background:var(--accent-soft); color:var(--accent); }
+.file-icon svg { vertical-align:middle; width:22px; height:22px; }
+.kind-directory .file-icon { background:#fff0cc; color:#9a6200; }
+body[data-theme="dark"] .kind-directory .file-icon { background:#453a1d; color:#ffc95c; }
+.file-name { font-weight:600; }
+.files-empty { padding:44px 20px; }
+.files-empty img { display:block; width:56px; height:56px; margin:0 auto 14px; }
+.settings-section,.upload-panel,.modal { border-radius:16px; }
+.progress-bar { background:linear-gradient(90deg,var(--accent),var(--signal)); }
+.progress-bar.done { background:var(--ok); }
+.progress-bar.err { background:var(--danger); }
+
+/* layar sambutan */
+.splash { position:fixed; top:0; right:0; bottom:0; left:0; z-index:100; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#0b1f33; color:#fff; text-align:center; padding:24px; transition:opacity .35s ease,visibility .35s; }
+.splash.off { opacity:0; visibility:hidden; }
+.splash svg { width:220px; height:120px; }
+.splash .route { stroke-dasharray:240; stroke-dashoffset:240; animation:route .9s .1s ease forwards; }
+.splash .packet { opacity:0; animation:arrive .35s .95s ease forwards; }
+.splash h1 { font-size:44px; margin:14px 0 6px; }
+.splash p { font-size:17px; margin:0; color:#b8cbe0; }
+@keyframes route { to { stroke-dashoffset:0; } }
+@keyframes arrive { to { opacity:1; } }
+@media (prefers-reduced-motion:reduce) { .splash .route { animation:none; stroke-dashoffset:0; } .splash .packet { animation:none; opacity:1; } }
+@media (max-width:640px) { .file-row { padding:12px 10px; } .brand-name { display:inline; } .hidden-toggle { width:100%; } }

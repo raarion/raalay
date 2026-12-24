@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RaaLay: oper file lewat Wi-Fi sendiri</title>
+<meta name="description" content="Kirim file antara HP Android dan komputer Linux lewat jaringan lokal. Tanpa akun, tanpa awan.">
+<link rel="icon" href="assets/raalay.svg">
+<style>
+@font-face{font-family:Sora;font-weight:700;font-display:swap;src:url(assets/sora-700.woff2) format("woff2")}
+*{box-sizing:border-box}body{margin:0;font:17px/1.6 system-ui,Roboto,sans-serif;background:#eef3f7;color:#0b1f33}
+h1,h2,h3{font-family:Sora,system-ui,sans-serif;line-height:1.12;letter-spacing:-.025em}
+.wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+.hero{background:#0b1f33;color:#fff;padding:28px 0 0;overflow:hidden}
+.brand{display:flex;align-items:center;font:700 20px Sora,sans-serif}.brand img{width:34px;margin-right:10px}
+h1{font-size:54px;margin:64px 0 18px;max-width:720px}
+.hero p{color:#b8cbe0;max-width:520px;font-size:19px}
+.btn{display:inline-block;background:#1557ff;color:#fff;border:0;border-radius:11px;padding:14px 22px;font:600 16px system-ui,sans-serif;text-decoration:none;cursor:pointer;margin:6px 10px 6px 0}
+.alt{background:transparent;border:1px solid #3d5b7c}
+a:focus,button:focus{outline:3px solid #ffb020;outline-offset:2px}
+.shots{display:flex;align-items:flex-end;margin-top:48px}
+.shots img{display:block;border-radius:16px 16px 0 0;box-shadow:0 -10px 60px rgba(0,0,0,.4)}
+.shots .d{width:76%}.shots .m{width:24%;margin-left:-4%}
+h2{font-size:32px;margin:72px 0 20px}
+.steps{padding:0;list-style:none;border-left:4px solid #1557ff}
+.steps li{position:relative;padding:0 0 26px 30px}.steps li:before{content:"";position:absolute;left:-11px;top:4px;width:18px;height:18px;border-radius:50%;background:#ffb020;border:4px solid #eef3f7}
+h3{margin:0 0 4px;font-size:19px}
+pre{background:#0b1f33;color:#eaf1f8;border-radius:12px;padding:18px;overflow-x:auto;font-size:14px}
+footer{margin-top:72px;padding:28px 0;border-top:1px solid #d3dee8;font-size:15px}
+a{color:#1557ff}
+@media(max-width:640px){h1{font-size:36px;margin-top:40px}.shots .d{display:none}.shots .m{width:70%;margin:0 auto}}
+</style></head><body>
+<header class="hero"><div class="wrap">
+<div class="brand"><img src="assets/raalay.svg" alt="">RaaLay</div>
+<h1>Dari sini ke situ, tanpa lewat internet.</h1>
+<p>Pindahkan file antara HP dan komputer lewat Wi-Fi atau hotspot sendiri. Tamu cukup membuka browser.</p>
+<a class="btn" href="https://github.com/raarion/raalay/releases/download/apk-latest/raalay-debug.apk">Unduh APK Android</a>
+<a class="btn alt" href="#linux">Pasang di Linux</a>
+<div class="shots"><img class="d" src="assets/app-desktop.png" alt="Daftar file RaaLay di komputer"><img class="m" src="assets/app-mobile.png" alt="Daftar file RaaLay di HP"></div>
+</div></header>
+<main class="wrap">
+<h2>Cara pakainya</h2>
+<ol class="steps">
+<li><h3>Buka RaaLay di satu perangkat</h3>Perangkat ini jadi host dan menyimpan filenya.</li>
+<li><h3>Buka alamatnya di perangkat lain</h3>Sambungkan ke jaringan yang sama, lalu ketik alamat host di browser.</li>
+<li><h3>Masuk dan kirim</h3>Pakai password atau kode QR dari host, lalu unggah dan unduh.</li>
+</ol>
+<h2 id="linux">Pasang di Linux</h2>
+<p>Satu perintah, tanpa sudo. Butuh curl dan Python 3.8 ke atas. Sudah dipakai di Linux Mint XFCE.</p>
+<pre id="cmd">curl -fsSL https://raw.githubusercontent.com/raarion/raalay/main/get.sh | bash</pre>
+<button class="btn" type="button" onclick="var b=this;navigator.clipboard.writeText(document.getElementById('cmd').textContent).then(function(){b.textContent='Perintah tersalin'})">Salin perintah</button>
+<h2>Yang perlu Anda tahu</h2>
+<p>APK ini masih <strong>build debug</strong> untuk pemakaian pribadi, untuk Android 7 ke atas. Saat memperbarui, Anda mungkin perlu menghapus versi lama dulu, dan file di dalam aplikasi ikut terhapus. Salin dulu yang penting.</p>
+<p>Koneksinya HTTP tanpa enkripsi. Pakai hanya di jaringan yang Anda percaya.</p>
+<footer><a href="https://github.com/raarion/raalay">Kode sumber di GitHub</a></footer>
+</main></body></html>
